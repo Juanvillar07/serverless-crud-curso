@@ -23,6 +23,8 @@ jobs:
     name: Deploy Lambda
     runs-on: ubuntu-latest
     needs: testing-changes
+    permissions:
+      pull-requests: write
     steps:
     - uses: actions/checkout@v4
 
