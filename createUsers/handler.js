@@ -31,7 +31,7 @@ const createUsers = async (event, context) => {
         console.log(res);
         return {
           statusCode: 201,
-          body: JSON.stringify({ 'user': params.Item })
+          body: JSON.stringify({ 'message': 'User created successfully', 'user': params.Item })
         };
     });
 };
