@@ -25,7 +25,7 @@ const getUsers = async (event, context) => {
         console.log(res);
         return {
           statusCode: 200,
-          body: JSON.stringify({ 'user': res.Items[0] })
+          body: JSON.stringify({ 'user': res })
         };
     });
 };
