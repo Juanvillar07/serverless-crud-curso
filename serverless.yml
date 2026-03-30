@@ -22,9 +22,7 @@ plugins:
 package:
   individually: true
   patterns:
-    - "!.dynamodb"
-    - "!.node_modules"
-    - "!.undefined"
+    - "!*/**"
 
 custom:
   dynamodb:
@@ -38,24 +36,36 @@ custom:
 functions:
   getusers:
     handler: getusers/handler.getUsers
+    package:
+      patterns:
+        - "getusers/handler.js"
     events:
       - http:
           path: users/{id}
           method: GET
   createUsers:
     handler: createUsers/handler.createUsers
+    package:
+      patterns:
+        - "createUsers/handler.js"
     events:
       - http:
           path: users
           method: POST
   updateUsers:
     handler: updateUsers/handler.updateUsers
+    package:
+      patterns:
+        - "updateUsers/handler.js"
     events:
       - http:
           path: users/{id}
           method: PATCH
   deleteUsers:
     handler: deleteUsers/handler.deleteUsers
+    package:
+      patterns:
+        - "deleteUsers/handler.py"
     runtime: python3.8
     events:
       - http:

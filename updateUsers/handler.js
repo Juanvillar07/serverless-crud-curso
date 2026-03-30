@@ -1,4 +1,5 @@
-const aws = require("aws-sdk");
+const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+const { DynamoDBDocumentClient, UpdateCommand } = require("@aws-sdk/lib-dynamodb");
 
 let dynamoDBClientParams = {}
 
@@ -9,7 +10,8 @@ if (process.env.IS_OFFLINE) {
   }
 }
 
-const dynamoDb = new aws.DynamoDB.DocumentClient(dynamoDBClientParams)
+const client = new DynamoDBClient(dynamoDBClientParams);
+const dynamoDb = DynamoDBDocumentClient.from(client);
 
 const updateUsers = async (event, context) => {
 
@@ -23,16 +25,15 @@ const updateUsers = async (event, context) => {
     UpdateExpression: 'set #name = :name',
     ExpressionAttributeNames: { '#name': 'name' },
     ExpressionAttributeValues: { ':name': body.name },
-    returnValues: 'ALL_NEW'
+    ReturnValues: 'ALL_NEW'
   };
 
-   return dynamoDb.update(params).promise().then(res => {
-        console.log(res);
-        return {
-          statusCode: 200,
-          body: JSON.stringify({ 'user': res.Attributes })
-        };
-    });
+   const res = await dynamoDb.send(new UpdateCommand(params));
+   console.log(res);
+   return {
+     statusCode: 200,
+     body: JSON.stringify({ 'user': res.Attributes })
+   };
 };
 
 module.exports = {

@@ -1,4 +1,5 @@
-const aws = require("aws-sdk")
+const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+const { DynamoDBDocumentClient, PutCommand } = require("@aws-sdk/lib-dynamodb");
 const { randomUUID } = require("crypto")
 
 let dynamoDBClientParams = {}
@@ -10,7 +11,8 @@ if (process.env.IS_OFFLINE) {
   }
 }
 
-const dynamoDb = new aws.DynamoDB.DocumentClient(dynamoDBClientParams)
+const client = new DynamoDBClient(dynamoDBClientParams);
+const dynamoDb = DynamoDBDocumentClient.from(client);
 
 const createUsers = async (event, context) => {
 
@@ -27,13 +29,12 @@ const createUsers = async (event, context) => {
 
     console.log(params.Item);
 
-   return dynamoDb.put(params).promise().then(res => {
-        console.log(res);
-        return {
-          statusCode: 201,
-          body: JSON.stringify({ 'message': 'User created successfully', 'user': params.Item })
-        };
-    });
+   const res = await dynamoDb.send(new PutCommand(params));
+   console.log(res);
+   return {
+     statusCode: 201,
+     body: JSON.stringify({ 'message': 'User created successfully', 'user': params.Item })
+   };
 };
 
 module.exports = {

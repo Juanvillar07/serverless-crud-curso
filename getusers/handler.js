@@ -1,4 +1,5 @@
-const aws = require("aws-sdk");
+const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+const { DynamoDBDocumentClient, QueryCommand } = require("@aws-sdk/lib-dynamodb");
 
 let dynamoDBClientParams = {}
 
@@ -9,7 +10,8 @@ if (process.env.IS_OFFLINE) {
   }
 }
 
-const dynamoDb = new aws.DynamoDB.DocumentClient(dynamoDBClientParams)
+const client = new DynamoDBClient(dynamoDBClientParams);
+const dynamoDb = DynamoDBDocumentClient.from(client);
 
 const getUsers = async (event, context) => {
 
@@ -21,13 +23,12 @@ const getUsers = async (event, context) => {
     TableName: 'usersTable'
   };
 
-   return dynamoDb.query(params).promise().then(res => {
-        console.log(res);
-        return {
-          statusCode: 200,
-          body: JSON.stringify({ 'user': res })
-        };
-    });
+   const res = await dynamoDb.send(new QueryCommand(params));
+   console.log(res);
+   return {
+     statusCode: 200,
+     body: JSON.stringify({ 'user': res })
+   };
 };
 
 module.exports = {
