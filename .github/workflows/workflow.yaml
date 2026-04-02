@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     name: Build SLS Layer - Prod
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - run: |
           npm install --production
@@ -33,7 +33,7 @@ jobs:
           apt update -y && apt install zip -y
           zip -r nodejs.zip nodejs
       
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: nodejsdeps
           path: nodejs.zip
@@ -60,7 +60,7 @@ jobs:
       if: steps.cached-npm-dependencies.outputs.cache-hit != 'true'
       run: 'npm install'
 
-    - uses: actions/download-artifact@v3
+    - uses: actions/download-artifact@v4
       with:
         name: nodejsdeps
         path: app/
