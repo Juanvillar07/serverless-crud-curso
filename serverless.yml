@@ -9,9 +9,14 @@ provider:
         - Effect: Allow
           Action: 'dynamodb:*'
           Resource: arn:aws:dynamodb:us-east-1:832684144212:table/usersTable
-          
+        - Effect: Allow
+          Action: 's3:*'
+          Resource: arn:aws:s3:::serverless-bucket-course-1007/*
   environment:
-    TMPDIR: /tmp
+    BUCKET: serverless-bucket-course-1007
+          
+  # environment:
+  #   TMPDIR: /tmp
   
 
 plugins:
@@ -22,7 +27,7 @@ plugins:
 package:
   individually: true
   patterns:
-    - "!*/**"
+    - "!./**"
 
 custom:
   dynamodb:
@@ -36,6 +41,8 @@ custom:
 functions:
   getusers:
     handler: getusers/handler.getUsers
+    layers:
+      - { Ref: BaseLambdaLayer }
     package:
       patterns:
         - "getusers/handler.js"
@@ -49,6 +56,8 @@ functions:
                 id: true
   createUsers:
     handler: createUsers/handler.createUsers
+    layers:
+      - { Ref: BaseLambdaLayer }
     package:
       patterns:
         - "createUsers/handler.js"
@@ -61,6 +70,8 @@ functions:
               application/json: ${file(schemas/user-schema.json)}
   updateUsers:
     handler: updateUsers/handler.updateUsers
+    layers:
+      - { Ref: BaseLambdaLayer }
     package:
       patterns:
         - "updateUsers/handler.js"
@@ -88,6 +99,44 @@ functions:
             parameters:
               paths:
                 id: true
+  signedURL:
+    handler: signedurl/handler.signedS3URL
+    layers:
+      - { Ref: BaseLambdaLayer }
+    package:
+      patterns:
+        - "signedurl/handler.js"
+    events:
+      - http:
+          path: signedurl
+          method: GET
+          request:
+            parameters:
+              querystrings:
+                filename: true
+  thumbGenerator:
+    handler: thumbnail/handler.thumbnailGenerator
+    layers:
+      - { Ref: BaseLambdaLayer }
+    package:
+      patterns:
+        - "thumbnail/handler.js"
+    events:
+      - s3:
+          bucket: serverless-bucket-course-1007
+          event: s3:ObjectCreated:*
+          existing: true
+          rules:
+            - prefix: upload/
+
+layers:
+  base:
+    name: "prd-dependencies" 
+    compatibleRuntimes:
+      - "nodejs20.x"
+    package:
+      artifact: app/nodejs.zip
+  
 
 resources:
   Resources:
@@ -104,3 +153,31 @@ resources:
         ProvisionedThroughput:
           ReadCapacityUnits: 1
           WriteCapacityUnits: 1
+    S3Bucket:
+      Type: 'AWS::S3::Bucket'
+      Properties:
+        BucketName: serverless-bucket-course-1007
+        OwnershipControls:
+          Rules:
+            - ObjectOwnership: ObjectWriter
+        PublicAccessBlockConfiguration:
+            BlockPublicAcls: false
+            BlockPublicPolicy: false
+            IgnorePublicAcls: false
+            RestrictPublicBuckets: false
+    SampleBucketPolicy:
+          Type: AWS::S3::BucketPolicy
+          Properties:
+            Bucket: !Ref S3Bucket
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Action:
+                    - 's3:GetObject'
+                  Effect: Allow
+                  Resource: !Join
+                    - ''
+                    - - 'arn:aws:s3:::'
+                      - !Ref S3Bucket
+                      - /*
+                  Principal: '*'
