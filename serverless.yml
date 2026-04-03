@@ -3,6 +3,9 @@ service: crud-serverless-users
 provider:
   name: aws
   runtime: nodejs20.x
+  apiGateway:
+    apiKeys:
+      - crud-serverless-users-apiKey
   iam:
     role:
       statements:
@@ -48,6 +51,7 @@ functions:
         - "getusers/handler.js"
     events:
       - http:
+          private: true
           path: users/{id}
           method: GET
           request:
