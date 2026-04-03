@@ -61,10 +61,9 @@ custom:
 constructs:
     sqs-queue:
         type: queue
-        batchSize: 1
+        #batchSize: 1
         worker:
             handler: likeuser/handler.likeuser
-            reservedConcurrency: 1
             package:
               patterns:
                 - "likeuser/handler.js"
